@@ -4,28 +4,32 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Pasillo17 Studio (definitivo)</title>
-    <meta name="description" content="A high-fidelity, animated landing page for a professional music recording studio featuring a dark neon aesthetic." />
+    <meta name="description" content="Estudio de producción musical, grabación, mezcla y mastering en La Plata por Karim ABL." />
     <meta property="og:title" content="Pasillo17 Studio (definitivo)" />
-    <meta property="og:description" content="A high-fidelity, animated landing page for a professional music recording studio featuring a dark neon aesthetic." />
+    <meta property="og:description" content="Estudio de producción musical, grabación, mezcla y mastering en La Plata por Karim ABL." />
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&display=swap" rel="stylesheet">
     <script>
       tailwind.config = {
         theme: {
           extend: {
             colors: {
               brand: {
-                blue: '#007BFF',
-                dark: '#020617',
+                blue: '#0066FF',
+                electric: '#007BFF',
+                dark: '#04060C',
+                bone: '#EAEAE4',
                 slate: '#0f172a',
-                accent: '#3b82f6',
+                accent: '#2563EB',
               }
             },
             fontFamily: {
-              display: ['Rajdhani', 'sans-serif'],
-              body: ['Inter', 'sans-serif'],
+              sans: ['Montserrat', 'sans-serif'],
+              display: ['Montserrat', 'sans-serif'],
+              poster: ['Montserrat', 'sans-serif'],
+              body: ['Montserrat', 'sans-serif'],
             },
             backgroundImage: {
               'radial-glow': 'radial-gradient(circle at center, var(--tw-gradient-stops))',
@@ -39,8 +43,9 @@
     </script>
     <style>
       body {
-        background-color: #020617;
-        color: white;
+        background-color: #04060C;
+        color: #F2F2EE;
+        font-family: 'Montserrat', sans-serif;
       }
       
       /* Custom Glow Effects */
@@ -52,73 +57,10 @@
         box-shadow: 0 0 10px rgba(0, 123, 255, 0.3), inset 0 0 10px rgba(0, 123, 255, 0.1);
       }
       
-      /* New Pulsing Animation for Standard Plan */
-      @keyframes neon-pulse {
-        0% {
-          box-shadow: 0 0 15px rgba(0, 123, 255, 0.3), inset 0 0 10px rgba(0, 123, 255, 0.1);
-          border-color: rgba(0, 123, 255, 0.4);
-        }
-        50% {
-          box-shadow: 0 0 35px rgba(0, 123, 255, 0.6), inset 0 0 20px rgba(0, 123, 255, 0.2);
-          border-color: rgba(0, 123, 255, 1);
-        }
-        100% {
-          box-shadow: 0 0 15px rgba(0, 123, 255, 0.3), inset 0 0 10px rgba(0, 123, 255, 0.1);
-          border-color: rgba(0, 123, 255, 0.4);
-        }
-      }
-
-      .neon-pulse {
-        animation: neon-pulse 3s infinite ease-in-out;
-      }
-      
-      /* New Platinum Pulse for Ultra Premium */
-      @keyframes platinum-pulse {
-        0% {
-          box-shadow: 0 0 15px rgba(255, 255, 255, 0.1), inset 0 0 5px rgba(255, 255, 255, 0.05);
-          border-color: rgba(255, 255, 255, 0.3);
-        }
-        50% {
-          box-shadow: 0 0 35px rgba(255, 255, 255, 0.3), inset 0 0 15px rgba(255, 255, 255, 0.1);
-          border-color: rgba(255, 255, 255, 0.8);
-        }
-        100% {
-          box-shadow: 0 0 15px rgba(255, 255, 255, 0.1), inset 0 0 5px rgba(255, 255, 255, 0.05);
-          border-color: rgba(255, 255, 255, 0.3);
-        }
-      }
-
-      .platinum-pulse {
-        animation: platinum-pulse 4s infinite ease-in-out;
-      }
-
-      /* Sheen Effect for Portfolio Cards */
-      @keyframes sheen {
-        0% { transform: translateX(-150%) skewX(-12deg); }
-        100% { transform: translateX(150%) skewX(-12deg); }
-      }
-      
       .glass-panel {
         background: rgba(15, 23, 42, 0.6);
         backdrop-filter: blur(12px);
         border: 1px solid rgba(255, 255, 255, 0.05);
-      }
-
-      /* Instagram Gradient Border */
-      .insta-gradient {
-        background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
-      }
-
-      /* Star/Dust Background Animation */
-      .stars {
-        background-image: url("https://www.transparenttextures.com/patterns/stardust.png");
-        opacity: 0.3;
-        animation: twinkle 20s infinite linear;
-      }
-      
-      @keyframes twinkle {
-        from { background-position: 0 0; }
-        to { background-position: 100px 100px; }
       }
     </style>
   </head>

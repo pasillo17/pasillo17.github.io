@@ -2,6 +2,9 @@ export interface Artist {
   id: number;
   name: string;
   image: string;
+  role?: string;
+  highlight?: string;
+  streams?: string;
 }
 
 export interface Release {
@@ -12,6 +15,8 @@ export interface Release {
   link: string;
   color?: string; // Hex color for the glow effect
   audio?: string; // URL to the audio file
+  streams?: string;
+  tag?: string;
 }
 
 export interface Service {
@@ -23,7 +28,22 @@ export interface Service {
   features: string[];
   recommended?: boolean;
   ctaText: string;
-  icon: 'mic' | 'waveform' | 'disc';
+  icon: 'mic' | 'waveform' | 'disc' | 'crown';
+  idealFor?: string;
+  spotsLeft?: number;
+  installments?: string;
+  valueAnchor?: string;
+  deliveryTime?: string;
+}
+
+export interface Testimonial {
+  id: number;
+  artist: string;
+  track: string;
+  quote: string;
+  metric: string;
+  planUsed: string;
+  avatar: string;
 }
 
 export interface FAQItem {
