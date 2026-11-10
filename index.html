@@ -46,9 +46,9 @@
         background-color: #04060C;
         color: #F2F2EE;
         font-family: 'Montserrat', sans-serif;
+        margin: 0;
       }
       
-      /* Custom Glow Effects */
       .text-glow {
         text-shadow: 0 0 20px rgba(0, 123, 255, 0.6);
       }
@@ -66,6 +66,21 @@
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/index.tsx"></script>
+    <script type="module" src="./index.tsx" onerror="window.__loadFallbackBundle && window.__loadFallbackBundle()"></script>
+    <script>
+      window.__loadFallbackBundle = function () {
+        if (window.__PASILLO17_MOUNTED__ || window.__PASILLO17_FALLBACK_LOADING__) return;
+        window.__PASILLO17_FALLBACK_LOADING__ = true;
+        var s = document.createElement('script');
+        s.type = 'module';
+        s.src = './app-bundle.js';
+        document.body.appendChild(s);
+      };
+      setTimeout(function () {
+        if (!window.__PASILLO17_MOUNTED__) {
+          window.__loadFallbackBundle();
+        }
+      }, 600);
+    </script>
   </body>
 </html>
