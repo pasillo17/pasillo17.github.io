@@ -1,147 +1,106 @@
-import React from "react";
-import { motion } from "framer-motion";
+import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Check } from "lucide-react";
+import { ArrowLeft, Check, ArrowUpRight } from "lucide-react";
+import Navbar from "./Navbar";
 import { COURSES } from "../constants";
 
-const GeometricAsterisk = ({ className = "w-5 h-5" }: { className?: string }) => (
-  <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
-    <path d="M11 2h2v20h-2V2zm8.66 4l1 1.73-17.32 10-1-1.73 17.32-10zM3.34 7.73l1-1.73 17.32 10-1 1.73-17.32-10z" />
-  </svg>
-);
-
 const CoursesPage: React.FC = () => {
-  return (
-    <div className="min-h-screen bg-[#04060C] text-[#EAEAE4] font-sans selection:bg-brand-blue selection:text-white pb-20">
-      {/* Top Bar */}
-      <div className="sticky top-0 z-40 bg-[#04060C]/90 backdrop-blur-xl border-b border-white/15 px-6 py-4 flex items-center justify-between">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2.5 text-[#EAEAE4] hover:text-brand-blue transition-colors group"
-        >
-          <div className="p-2 rounded-full bg-white/5 border border-white/15 group-hover:bg-brand-blue group-hover:text-white transition-colors">
-            <ArrowLeft size={16} />
-          </div>
-          <span className="font-bold text-xs uppercase tracking-[0.2em]">
-            VOLVER AL ESTUDIO
-          </span>
-        </Link>
-        <div className="flex items-center gap-2 text-xs font-bold tracking-[0.25em] text-slate-400 uppercase">
-          <GeometricAsterisk className="w-3.5 h-3.5 text-brand-blue" />
-          <span>PASILLO 17 ACADEMY</span>
-        </div>
-      </div>
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
-      <div className="max-w-7xl mx-auto px-6 py-14 relative z-10">
-        {/* Editorial Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-14 pb-8 border-b border-white/10 gap-6">
-          <div>
-            <div className="flex items-center gap-3 mb-3">
-              <GeometricAsterisk className="w-5 h-5 text-brand-blue" />
-              <span className="text-[11px] font-bold tracking-[0.25em] text-blue-400 uppercase">
-                FORMACIÓN EN PRODUCCIÓN MUSICAL
-              </span>
-            </div>
-            <h1 className="text-5xl md:text-7xl font-poster font-bold text-[#EAEAE4] uppercase tracking-tight leading-[0.88]">
-              CURSOS PARA ARTISTAS{" "}
-              <span className="text-brand-blue">& PRODUCTORES</span>
-            </h1>
-          </div>
-          <p className="text-slate-400 text-sm md:text-base max-w-md font-medium leading-relaxed">
-            Conocimientos prácticos de estudio explicados paso a paso para
-            aplicar en tus propias producciones.
+  const buildCourseNotifyHref = (title: string) => {
+    const msg = `Buenas Alejo! Vi el curso "${title}" en Pasillo17 Academy. ¿Me avisás cuando se abra la inscripción?`;
+    return `https://wa.me/5492216248756?text=${encodeURIComponent(msg)}`;
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F7F9FC] text-[#0B0D14] pb-24">
+      <Navbar />
+
+      <main className="max-w-[1160px] mx-auto px-5 sm:px-8 pt-24 md:pt-28">
+        <div className="mb-7">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.12em] text-[#424756] hover:text-[#0066FF] transition-colors"
+          >
+            <ArrowLeft size={14} />
+            <span>Volver al estudio</span>
+          </Link>
+        </div>
+
+        <div className="max-w-2xl mb-10">
+          <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#0066FF]">
+            Pasillo17 Academy · Próximamente
+          </p>
+          <h1 className="mt-1.5 font-black italic text-4xl sm:text-5xl leading-[0.98] tracking-[-0.03em] text-balance">
+            Cursos prácticos para artistas y productores
+          </h1>
+          <p className="mt-3 text-sm sm:text-base text-[#424756] font-medium leading-relaxed">
+            Todo lo que aplicamos todos los días en el estudio, explicado paso a
+            paso y sin vueltas para que lo uses en tus propias canciones.
           </p>
         </div>
 
-        {/* Courses Poster Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
-          {COURSES.map((course, index) => {
-            const isBone = index % 2 === 1;
-            return (
-              <motion.div
-                key={course.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 }}
-                className={`rounded-[1.75rem] border p-7 pb-16 flex flex-col justify-between relative overflow-hidden shadow-2xl ${
-                  isBone
-                    ? "bg-[#EAEAE4] text-[#04060C] border-white/20"
-                    : "bg-[#080D1A] text-[#EAEAE4] border-white/15"
-                }`}
-              >
-                <div
-                  className={`flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.2em] pb-4 mb-6 border-b ${
-                    isBone
-                      ? "border-[#04060C]/15 text-[#04060C]/70"
-                      : "border-white/10 text-slate-400"
-                  }`}
+        {/* Soundy Product-Style 2-Column Courses Grid */}
+        <div className="grid md:grid-cols-2 gap-5">
+          {COURSES.map((course, index) => (
+            <div
+              key={course.id}
+              className="rounded-[24px] bg-white border border-[#0B0D14]/10 overflow-hidden flex flex-col justify-between shadow-[0_14px_34px_-22px_rgba(11,13,20,0.18)]"
+            >
+              <div>
+                <div className="tarjeta-img-bg relative aspect-[16/9] p-4 flex items-center justify-center">
+                  <img
+                    src={course.image}
+                    alt={course.title}
+                    className="w-full h-full object-cover rounded-[14px] shadow-[0_16px_26px_-10px_rgba(4,12,38,0.45)]"
+                  />
+                  <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#0B0D14] text-[#60A5FA] text-[11px] font-black">
+                    0{index + 1} · Próximamente
+                  </span>
+                </div>
+
+                <div className="p-6">
+                  <h2 className="font-black italic uppercase text-2xl tracking-[-0.02em] leading-tight text-[#0B0D14]">
+                    {course.title}
+                  </h2>
+                  <p className="mt-2 text-sm text-[#424756] font-medium leading-relaxed">
+                    {course.description}
+                  </p>
+
+                  <ul className="mt-4 pt-4 border-t border-[#0B0D14]/10 space-y-2">
+                    {course.features.map((feat, i) => (
+                      <li
+                        key={i}
+                        className="flex items-start gap-2 text-[13px] font-semibold text-[#0B0D14]/85"
+                      >
+                        <Check size={15} className="text-[#0066FF] mt-0.5 shrink-0" strokeWidth={2.8} />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              <div className="px-6 pb-6 pt-4 border-t border-[#0B0D14]/10 flex items-center justify-between gap-4">
+                <div className="font-black text-2xl tracking-tight text-[#0B0D14] tabular-nums">
+                  {course.price}
+                </div>
+                <a
+                  href={buildCourseNotifyHref(course.title)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-5 py-2.5 rounded-full bg-[#0B0D14] hover:bg-[#0066FF] text-white font-extrabold text-xs uppercase tracking-[0.06em] inline-flex items-center gap-1.5 transition-colors"
                 >
-                  <span>0{index + 1} / PROGRAMA</span>
-                  <GeometricAsterisk className="w-3.5 h-3.5 text-brand-blue" />
-                  <span>{course.price}</span>
-                </div>
-
-                <div className="grid sm:grid-cols-12 gap-6 items-center relative z-10">
-                  <div className="sm:col-span-5 aspect-square rounded-2xl overflow-hidden bg-[#04060C]">
-                    <img
-                      src={course.image}
-                      alt={course.title}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-
-                  <div className="sm:col-span-7 flex flex-col justify-between">
-                    <h3 className="text-3xl font-poster font-bold uppercase tracking-tight leading-none mb-2">
-                      {course.title}
-                    </h3>
-                    <p
-                      className={`text-xs mb-4 leading-relaxed font-medium ${
-                        isBone ? "text-[#04060C]/80" : "text-slate-400"
-                      }`}
-                    >
-                      {course.description}
-                    </p>
-
-                    <ul className="space-y-2 mb-6">
-                      {course.features.map((feature, i) => (
-                        <li
-                          key={i}
-                          className="flex items-start gap-2 text-xs font-semibold"
-                        >
-                          <Check
-                            size={14}
-                            className="text-brand-blue mt-0.5 shrink-0"
-                          />
-                          <span>{feature}</span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    <button
-                      disabled
-                      className={`w-full py-3 rounded-xl font-black text-xs uppercase tracking-[0.2em] cursor-not-allowed border ${
-                        isBone
-                          ? "bg-[#04060C]/10 text-[#04060C]/60 border-[#04060C]/15"
-                          : "bg-white/5 text-slate-400 border-white/10"
-                      }`}
-                    >
-                      PRÓXIMAMENTE...
-                    </button>
-                  </div>
-                </div>
-
-                <div
-                  className={`absolute -bottom-5 left-3 right-3 font-poster font-bold text-[5rem] leading-[0.74] uppercase tracking-tighter select-none pointer-events-none whitespace-nowrap overflow-hidden ${
-                    isBone ? "text-[#04060C]/[0.06]" : "text-white/[0.04]"
-                  }`}
-                >
-                  ACADEMY * 17
-                </div>
-              </motion.div>
-            );
-          })}
+                  <span>Avisarme cuando salga</span>
+                  <ArrowUpRight size={14} />
+                </a>
+              </div>
+            </div>
+          ))}
         </div>
-      </div>
+      </main>
     </div>
   );
 };

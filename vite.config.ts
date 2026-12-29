@@ -11,6 +11,21 @@ export default defineConfig(({ mode }) => {
       port: 3000,
       host: "0.0.0.0",
     },
+    build: {
+      rollupOptions: {
+        output: {
+          entryFileNames: "app-bundle.js",
+          chunkFileNames: "assets/[name]-[hash].js",
+          assetFileNames: (assetInfo) => {
+            const name = assetInfo.name || "";
+            if (/\.(png|jpe?g|webp|svg|gif)$/i.test(name)) {
+              return "src/assets/images/[name][extname]";
+            }
+            return "assets/[name]-[hash][extname]";
+          },
+        },
+      },
+    },
     plugins: [
       react(),
       {
@@ -28,21 +43,13 @@ export default defineConfig(({ mode }) => {
             fs.writeFileSync(noJekyllPath, "");
           }
 
-          // Also copy the compiled entry bundle to ./app-bundle.js in root & dist
-          // so GitHub Pages works even if set to serve from the root branch directly
-          const assetsDir = path.resolve(distDir, "assets");
-          if (fs.existsSync(assetsDir)) {
-            const files = fs.readdirSync(assetsDir);
-            const jsFile = files.find(
-              (f) => f.startsWith("index-") && f.endsWith(".js")
-            );
-            if (jsFile) {
-              const compiledJsPath = path.resolve(assetsDir, jsFile);
-              const rootFallbackPath = path.resolve(__dirname, "app-bundle.js");
-              const distFallbackPath = path.resolve(distDir, "app-bundle.js");
-              fs.copyFileSync(compiledJsPath, rootFallbackPath);
-              fs.copyFileSync(compiledJsPath, distFallbackPath);
-            }
+          // Keep root ./app-bundle.js synced with dist/app-bundle.js so
+          // both dist/ deployment and root-branch GitHub Pages resolve
+          // ./src/assets/images/* identically with zero broken photos.
+          const distBundlePath = path.resolve(distDir, "app-bundle.js");
+          const rootFallbackPath = path.resolve(__dirname, "app-bundle.js");
+          if (fs.existsSync(distBundlePath)) {
+            fs.copyFileSync(distBundlePath, rootFallbackPath);
           }
         },
       },

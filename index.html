@@ -3,14 +3,23 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Pasillo17 Studio (definitivo)</title>
-    <meta name="description" content="Estudio de producción musical, grabación, mezcla y mastering en La Plata por Karim ABL." />
-    <meta property="og:title" content="Pasillo17 Studio (definitivo)" />
-    <meta property="og:description" content="Estudio de producción musical, grabación, mezcla y mastering en La Plata por Karim ABL." />
+    <title>Pasillo17 Estudio — Producción Musical, Grabación, Mezcla & Mastering</title>
+    <meta
+      name="description"
+      content="Estudio de producción musical en La Plata por Karim ABL. Grabación, beats a medida, mezcla y mastering profesional."
+    />
+    <meta property="og:title" content="Pasillo17 Estudio — Producción Musical" />
+    <meta
+      property="og:description"
+      content="Grabación, beats a medida, mezcla y mastering en La Plata por Karim ABL."
+    />
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700;1,800;1,900&display=swap"
+      rel="stylesheet"
+    />
     <script>
       tailwind.config = {
         theme: {
@@ -18,49 +27,307 @@
             colors: {
               brand: {
                 blue: '#0066FF',
-                electric: '#007BFF',
-                dark: '#04060C',
-                bone: '#EAEAE4',
-                slate: '#0f172a',
-                accent: '#2563EB',
-              }
+                electric: '#2575FF',
+                deep: '#003CB3',
+                sky: '#60A5FA',
+                ink: '#0B0D14',
+                ink2: '#424756',
+                paper: '#FFFFFF',
+                soft: '#EEF2F7',
+                panel: '#10131C',
+              },
             },
             fontFamily: {
-              sans: ['Montserrat', 'sans-serif'],
-              display: ['Montserrat', 'sans-serif'],
-              poster: ['Montserrat', 'sans-serif'],
-              body: ['Montserrat', 'sans-serif'],
+              sans: ['Montserrat', 'system-ui', 'sans-serif'],
+              display: ['Montserrat', 'system-ui', 'sans-serif'],
             },
-            backgroundImage: {
-              'radial-glow': 'radial-gradient(circle at center, var(--tw-gradient-stops))',
-            },
-            animation: {
-               'spin-slow': 'spin 8s linear infinite',
-            }
-          }
-        }
-      }
+          },
+        },
+      };
     </script>
     <style>
+      :root {
+        --titular: 'Montserrat', system-ui, sans-serif;
+        --tinta: #0B0D14;
+        --tinta-2: #424756;
+        --papel: #FFFFFF;
+        --gris-suave: #EEF2F7;
+        --azul: #0066FF;
+        --azul-claro: #60A5FA;
+        --panel: #10131C;
+        --linea: rgba(11, 13, 20, 0.1);
+        --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      }
+
+      html,
       body {
-        background-color: #04060C;
-        color: #F2F2EE;
-        font-family: 'Montserrat', sans-serif;
+        font-family: 'Montserrat', system-ui, sans-serif;
+        background-color: var(--papel);
+        color: var(--tinta);
         margin: 0;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
       }
-      
-      .text-glow {
-        text-shadow: 0 0 20px rgba(0, 123, 255, 0.6);
+
+      .text-balance {
+        text-wrap: balance;
       }
-      
-      .neon-border {
-        box-shadow: 0 0 10px rgba(0, 123, 255, 0.3), inset 0 0 10px rgba(0, 123, 255, 0.1);
+
+      .tabular-nums {
+        font-variant-numeric: tabular-nums;
       }
-      
-      .glass-panel {
-        background: rgba(15, 23, 42, 0.6);
-        backdrop-filter: blur(12px);
-        border: 1px solid rgba(255, 255, 255, 0.05);
+
+      /* VoxGod-inspired Deep Obsidian Hero with Dramatic Electric Blue Radial Halo */
+      .voxgod-hero {
+        background:
+          radial-gradient(95% 65% at 50% 0%, rgba(0, 102, 255, 0.42) 0%, rgba(0, 102, 255, 0.12) 48%, rgba(11, 13, 20, 0) 76%),
+          radial-gradient(70% 55% at 85% 58%, rgba(37, 117, 255, 0.24) 0%, rgba(11, 13, 20, 0) 70%),
+          linear-gradient(180deg, #0D1324 0%, #0B0D14 62%, #090C14 100%);
+      }
+
+      /* Soundy-inspired vibrant Electric Blue surface */
+      .soundy-hero {
+        background: radial-gradient(
+          125% 95% at 0% 0%,
+          #3B82F6 0%,
+          #0066FF 46%,
+          #003CB3 100%
+        );
+      }
+
+      .pf-luz {
+        filter: blur(70px);
+        will-change: transform;
+        border-radius: 50%;
+        position: absolute;
+        pointer-events: none;
+      }
+
+      .pf-l1 {
+        background: radial-gradient(circle, rgba(0, 102, 255, 0.48), rgba(0, 102, 255, 0) 68%);
+        width: 62vmax;
+        height: 62vmax;
+        top: -28vmax;
+        left: -18vmax;
+        animation: pfA 18s ease-in-out infinite alternate;
+      }
+
+      .pf-l2 {
+        background: radial-gradient(circle, rgba(96, 165, 250, 0.52), rgba(0, 102, 255, 0) 65%);
+        width: 58vmax;
+        height: 58vmax;
+        bottom: -30vmax;
+        right: -18vmax;
+        animation: pfB 22s ease-in-out infinite alternate;
+      }
+
+      @keyframes pfA {
+        to {
+          transform: translate(8vmax, 6vmax) scale(1.1);
+        }
+      }
+
+      @keyframes pfB {
+        to {
+          transform: translate(-10vmax, -5vmax) scale(1.15);
+        }
+      }
+
+      .pf-grano {
+        opacity: 0.14;
+        mix-blend-mode: overlay;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        position: absolute;
+        inset: -30%;
+        pointer-events: none;
+      }
+
+      /* Floating Hero Emblem */
+      @keyframes flota {
+        0%,
+        100% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+
+      .animate-flota {
+        animation: flota 6s ease-in-out infinite;
+      }
+
+      /* Soundy Ticker Ribbon (cinta) */
+      @keyframes cinta {
+        0% {
+          transform: translate3d(0, 0, 0);
+        }
+        100% {
+          transform: translate3d(-50%, 0, 0);
+        }
+      }
+
+      .animate-cinta {
+        display: flex;
+        width: max-content;
+        animation: cinta 34s linear infinite;
+      }
+
+      /* Soundy Reviews Horizontal Rail (ops) */
+      @keyframes opsRail {
+        0% {
+          transform: translate3d(0, 0, 0);
+        }
+        100% {
+          transform: translate3d(-50%, 0, 0);
+        }
+      }
+
+      .animate-ops {
+        display: flex;
+        width: max-content;
+        animation: opsRail 42s linear infinite;
+      }
+
+      .ops-paused .animate-ops,
+      .ops-rail-wrap:hover .animate-ops {
+        animation-play-state: paused;
+      }
+
+      /* Soundy Featured Dark Pack Confetti & Sparkle Bursts */
+      @keyframes confeti {
+        0% {
+          opacity: 0;
+          transform: translateY(0) rotate(var(--r));
+        }
+        10% {
+          opacity: 0.9;
+        }
+        85% {
+          opacity: 0.85;
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(680px) translateX(26px) rotate(calc(var(--r) + 520deg));
+        }
+      }
+
+      .confeti-piece {
+        position: absolute;
+        top: -16px;
+        left: var(--x);
+        width: var(--w);
+        height: var(--h);
+        background: var(--c);
+        border-radius: 2px;
+        opacity: 0;
+        animation: confeti var(--t) linear var(--d) infinite;
+      }
+
+      @keyframes fuego {
+        0% {
+          opacity: 0;
+          transform: scale(0.35) rotate(0deg);
+        }
+        25% {
+          opacity: 0.85;
+        }
+        100% {
+          opacity: 0;
+          transform: scale(1.45) rotate(60deg);
+        }
+      }
+
+      .confeti-burst {
+        position: absolute;
+        left: var(--x);
+        top: var(--y);
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        opacity: 0;
+        background:
+          radial-gradient(circle, #ffffff 0 3px, transparent 4px),
+          repeating-conic-gradient(from 0deg, rgba(96, 165, 250, 0.9) 0 4deg, transparent 4deg 30deg);
+        animation: fuego 4.2s var(--ease-out) var(--d) infinite;
+      }
+
+      /* Crisp 5-point Soundy Star */
+      .soundy-star {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        background: #0066FF;
+        clip-path: polygon(
+          50% 0%,
+          61.8% 35.4%,
+          100% 38.2%,
+          69.1% 61.8%,
+          80.9% 100%,
+          50% 76.4%,
+          19.1% 100%,
+          30.9% 61.8%,
+          0% 38.2%,
+          38.2% 35.4%
+        );
+      }
+
+      /* Card Top Gradient Backdrop (tarjeta-img) */
+      .tarjeta-img-bg {
+        background: radial-gradient(
+          100% 100% at 28% 0%,
+          #DBEAFE 0%,
+          #60A5FA 48%,
+          #0066FF 100%
+        );
+      }
+
+      /* Soundy Closing Giant Card (cierre-caja) */
+      .cierre-bg {
+        background: radial-gradient(
+          120% 120% at 0% 0%,
+          #3B82F6 0%,
+          #0066FF 55%,
+          #003CB3 100%
+        );
+      }
+
+      /* Equalizer Bar Pulse */
+      @keyframes eqPulse {
+        0%,
+        100% {
+          transform: scaleY(0.28);
+        }
+        50% {
+          transform: scaleY(1);
+        }
+      }
+
+      .eq-bar-playing {
+        transform-origin: bottom;
+        animation: eqPulse var(--eq-dur, 0.7s) ease-in-out infinite;
+        animation-delay: var(--eq-delay, 0s);
+      }
+
+      /* Hide scrollbar cleanly for mobile horizontal rails */
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .pf-luz,
+        .animate-flota,
+        .animate-cinta,
+        .animate-ops,
+        .confeti-piece,
+        .confeti-burst,
+        .eq-bar-playing {
+          animation: none !important;
+        }
       }
     </style>
   </head>

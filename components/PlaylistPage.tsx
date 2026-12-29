@@ -1,5 +1,4 @@
 import React, { useState, useRef, useEffect } from "react";
-import { motion } from "framer-motion";
 import {
   Play,
   Pause,
@@ -8,26 +7,24 @@ import {
   ArrowLeft,
   Clock,
   Volume2,
-  Heart,
+  ExternalLink,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import { RELEASES } from "../constants";
-
-const GeometricAsterisk = ({ className = "w-5 h-5" }: { className?: string }) => (
-  <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
-    <path d="M11 2h2v20h-2V2zm8.66 4l1 1.73-17.32 10-1-1.73 17.32-10zM3.34 7.73l1-1.73 17.32 10-1 1.73-17.32-10z" />
-  </svg>
-);
+import Navbar from "./Navbar";
+import { RELEASES, SERVICE_IMAGES } from "../constants";
 
 const PlaylistPage: React.FC = () => {
   const [currentTrack, setCurrentTrack] = useState(RELEASES[0]);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [isLiked, setIsLiked] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [volume, setVolume] = useState(0.7);
+  const [volume, setVolume] = useState(0.75);
 
   const audioRef = useRef<HTMLAudioElement>(null);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   useEffect(() => {
     if (audioRef.current) {
@@ -37,8 +34,7 @@ const PlaylistPage: React.FC = () => {
 
   useEffect(() => {
     if (isPlaying) {
-      audioRef.current?.play().catch((e) => {
-        console.error("Playback failed:", e);
+      audioRef.current?.play().catch(() => {
         setIsPlaying(false);
       });
     } else {
@@ -48,29 +44,22 @@ const PlaylistPage: React.FC = () => {
 
   const handlePlay = (track: (typeof RELEASES)[0]) => {
     if (currentTrack.id === track.id) {
-      setIsPlaying(!isPlaying);
+      setIsPlaying((p) => !p);
     } else {
       setCurrentTrack(track);
       setIsPlaying(true);
     }
   };
 
-  const onTimeUpdate = () => {
-    if (audioRef.current) {
-      setCurrentTime(audioRef.current.currentTime);
-    }
+  const handleNext = () => {
+    const idx = RELEASES.findIndex((r) => r.id === currentTrack.id);
+    setCurrentTrack(RELEASES[(idx + 1) % RELEASES.length]);
+    setIsPlaying(true);
   };
 
-  const onLoadedMetadata = () => {
-    if (audioRef.current) {
-      setDuration(audioRef.current.duration);
-    }
-  };
-
-  const onEnded = () => {
-    const currentIndex = RELEASES.findIndex((r) => r.id === currentTrack.id);
-    const nextIndex = (currentIndex + 1) % RELEASES.length;
-    setCurrentTrack(RELEASES[nextIndex]);
+  const handlePrev = () => {
+    const idx = RELEASES.findIndex((r) => r.id === currentTrack.id);
+    setCurrentTrack(RELEASES[(idx - 1 + RELEASES.length) % RELEASES.length]);
     setIsPlaying(true);
   };
 
@@ -82,305 +71,279 @@ const PlaylistPage: React.FC = () => {
     }
   };
 
-  const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setVolume(parseFloat(e.target.value));
-  };
-
   const formatTime = (time: number) => {
-    if (isNaN(time)) return "0:00";
+    if (!time || Number.isNaN(time)) return "0:00";
     const minutes = Math.floor(time / 60);
     const seconds = Math.floor(time % 60);
     return `${minutes}:${seconds.toString().padStart(2, "0")}`;
   };
 
-  const handleNext = () => {
-    const currentIndex = RELEASES.findIndex((r) => r.id === currentTrack.id);
-    const nextIndex = (currentIndex + 1) % RELEASES.length;
-    setCurrentTrack(RELEASES[nextIndex]);
-    setIsPlaying(true);
-  };
-
-  const handlePrev = () => {
-    const currentIndex = RELEASES.findIndex((r) => r.id === currentTrack.id);
-    const prevIndex = (currentIndex - 1 + RELEASES.length) % RELEASES.length;
-    setCurrentTrack(RELEASES[prevIndex]);
-    setIsPlaying(true);
-  };
-
   return (
-    <div className="min-h-screen bg-[#04060C] text-[#EAEAE4] font-sans selection:bg-brand-blue selection:text-white pb-36">
+    <div className="min-h-screen bg-[#F7F9FC] text-[#0B0D14] pb-32">
+      <Navbar />
+
       <audio
         ref={audioRef}
         src={currentTrack.audio}
-        onTimeUpdate={onTimeUpdate}
-        onLoadedMetadata={onLoadedMetadata}
-        onEnded={onEnded}
+        onTimeUpdate={() => {
+          if (audioRef.current) setCurrentTime(audioRef.current.currentTime);
+        }}
+        onLoadedMetadata={() => {
+          if (audioRef.current) setDuration(audioRef.current.duration);
+        }}
+        onEnded={handleNext}
       />
 
-      {/* Editorial Top Bar */}
-      <div className="sticky top-0 z-40 bg-[#04060C]/90 backdrop-blur-xl border-b border-white/15 px-6 py-4 flex items-center justify-between">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2.5 text-[#EAEAE4] hover:text-brand-blue transition-colors group"
-        >
-          <div className="p-2 rounded-full bg-white/5 border border-white/15 group-hover:bg-brand-blue group-hover:text-white transition-colors">
-            <ArrowLeft size={16} />
-          </div>
-          <span className="font-bold text-xs uppercase tracking-[0.2em]">
-            VOLVER AL ESTUDIO
-          </span>
-        </Link>
-        <div className="flex items-center gap-2 text-xs font-bold tracking-[0.25em] text-slate-400 uppercase">
-          <GeometricAsterisk className="w-3.5 h-3.5 text-brand-blue" />
-          <span>CATÁLOGO PASILLO 17</span>
+      <main className="max-w-[1160px] mx-auto px-5 sm:px-8 pt-24 md:pt-28 pb-10">
+        <div className="mb-7">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.12em] text-[#424756] hover:text-[#0066FF] transition-colors"
+          >
+            <ArrowLeft size={14} />
+            <span>Volver al estudio</span>
+          </Link>
         </div>
-      </div>
 
-      <div className="max-w-6xl mx-auto px-6 py-10 md:py-14 relative z-10">
-        {/* Top 2-Poster Header (Bone Sleeve + Electric Blue Info Card) */}
-        <div className="grid md:grid-cols-12 gap-7 mb-14 items-stretch">
-          {/* Left Poster: Artwork in Bone Frame */}
-          <div className="md:col-span-5 rounded-[1.75rem] bg-[#EAEAE4] text-[#04060C] p-6 pb-14 flex flex-col justify-between relative overflow-hidden shadow-2xl">
-            <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.2em] text-[#04060C]/70 pb-3 mb-4 border-b border-[#04060C]/15">
-              <span>REPRODUCIENDO</span>
-              <GeometricAsterisk className="w-3.5 h-3.5 text-brand-blue" />
-              <span>MASTER 24-BIT</span>
+        {/* Top 2-Card Header matching Soundy Visual Language */}
+        <div className="grid md:grid-cols-12 gap-5 mb-8 items-stretch">
+          <div className="md:col-span-5 rounded-[24px] bg-white border border-[#0B0D14]/10 p-5 flex flex-col justify-between">
+            <div className="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#424756] pb-3 mb-4 border-b border-[#0B0D14]/10">
+              <span>Sonando ahora</span>
+              <span>Master 24-bit</span>
             </div>
-            <div className="relative aspect-square rounded-2xl overflow-hidden bg-[#04060C] mb-4">
+
+            <div className="aspect-square rounded-[18px] overflow-hidden bg-[#0B0D14] mb-4">
               <img
                 src={currentTrack.image}
                 alt={currentTrack.title}
+                referrerPolicy="no-referrer"
+                onError={(e) => {
+                  e.currentTarget.src = SERVICE_IMAGES.standard;
+                }}
                 className="w-full h-full object-cover"
               />
             </div>
-            <div className="relative z-10">
-              <div className="text-[10px] font-black uppercase tracking-[0.2em] text-brand-blue">
+
+            <div>
+              <div className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#0066FF]">
                 {currentTrack.artist}
               </div>
-              <div className="text-3xl font-poster font-bold uppercase tracking-tight leading-none">
+              <div className="font-black italic uppercase text-2xl tracking-[-0.02em] leading-tight mt-0.5 truncate">
                 {currentTrack.title}
               </div>
             </div>
-            <div className="absolute -bottom-5 left-3 right-3 font-poster font-bold text-[5rem] leading-[0.74] text-[#04060C]/[0.07] uppercase tracking-tighter select-none pointer-events-none whitespace-nowrap overflow-hidden">
-              {currentTrack.title}
-            </div>
           </div>
 
-          {/* Right Poster: Solid Electric Blue Editorial Card */}
-          <div className="md:col-span-7 rounded-[1.75rem] bg-[#0066FF] text-white p-8 md:p-10 pb-16 flex flex-col justify-between relative overflow-hidden shadow-2xl">
-            <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.22em] text-white/80 pb-4 mb-6 border-b border-white/25">
-              <span>PLAYLIST OFICIAL</span>
-              <GeometricAsterisk className="w-4 h-4 text-[#04060C]" />
-              <span>LA PLATA · ARG</span>
+          <div className="md:col-span-7 cierre-bg rounded-[28px] text-white p-7 sm:p-10 flex flex-col justify-between shadow-[0_24px_54px_-22px_rgba(0,102,255,0.45)]">
+            <div className="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-[0.16em] text-white/80 pb-4 border-b border-white/20">
+              <span>Catálogo Pasillo17</span>
+              <span>{RELEASES.length} Producciones</span>
             </div>
 
-            <div className="relative z-10 my-auto">
-              <h1 className="text-6xl md:text-8xl font-poster font-bold uppercase tracking-tight leading-[0.86] mb-4">
-                PRODUCCIONES{" "}
-                <span className="text-[#04060C]">PASILLO 17</span>
+            <div className="my-7">
+              <h1 className="font-black italic text-4xl sm:text-5xl md:text-6xl leading-[0.95] tracking-[-0.03em] mb-4">
+                Trabajos del estudio
               </h1>
-              <p className="text-white/90 text-sm md:text-base max-w-xl font-medium leading-relaxed mb-8">
-                Escuchá una selección de nuestras producciones trabajadas en el
-                estudio: grabación, producción de beats, mezcla y mastering.
+              <p className="text-sm sm:text-base text-white/90 font-medium leading-relaxed max-w-lg">
+                Escuchá grabaciones, beats a medida, mezclas y masters realizados
+                en Pasillo17 junto a artistas independientes y referentes de la
+                escena.
               </p>
-
-              <div className="flex items-center gap-4">
-                <button
-                  onClick={() => setIsPlaying(!isPlaying)}
-                  className="px-8 py-4 bg-[#EAEAE4] hover:bg-[#04060C] text-[#04060C] hover:text-[#EAEAE4] rounded-full font-black text-xs uppercase tracking-[0.2em] transition-all shadow-xl flex items-center gap-2.5"
-                >
-                  {isPlaying ? (
-                    <Pause size={16} fill="currentColor" />
-                  ) : (
-                    <Play size={16} fill="currentColor" />
-                  )}
-                  {isPlaying ? "PAUSAR REPRODUCCIÓN" : "REPRODUCIR PLAYLIST"}
-                </button>
-                <button
-                  onClick={() => setIsLiked(!isLiked)}
-                  className="w-12 h-12 rounded-full border border-white/30 bg-[#04060C]/20 hover:bg-[#04060C] flex items-center justify-center transition-colors"
-                >
-                  <Heart
-                    size={18}
-                    className={
-                      isLiked ? "fill-white text-white" : "text-white"
-                    }
-                  />
-                </button>
-              </div>
             </div>
 
-            <div className="absolute -bottom-6 left-4 right-4 font-poster font-bold text-[6rem] leading-[0.74] text-[#04060C]/15 uppercase tracking-tighter select-none pointer-events-none whitespace-nowrap overflow-hidden">
-              CATALOGO * 17
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setIsPlaying((p) => !p)}
+                className="px-6 py-3.5 rounded-full bg-[#0B0D14] hover:bg-[#171B29] text-white font-extrabold text-xs uppercase tracking-[0.1em] inline-flex items-center gap-2 transition-colors shadow-lg"
+              >
+                {isPlaying ? (
+                  <Pause size={15} fill="currentColor" />
+                ) : (
+                  <Play size={15} fill="currentColor" />
+                )}
+                <span>{isPlaying ? "Pausar" : "Reproducir playlist"}</span>
+              </button>
+
+              {currentTrack.link && currentTrack.link !== "#" && (
+                <a
+                  href={currentTrack.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-5 py-3.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/35 text-white font-extrabold text-xs uppercase tracking-[0.1em] inline-flex items-center gap-2 transition-colors"
+                >
+                  <span>Abrir video</span>
+                  <ExternalLink size={14} />
+                </a>
+              )}
             </div>
           </div>
         </div>
 
-        {/* Tracklist Table */}
-        <div className="bg-[#080D1A] rounded-[1.75rem] border border-white/15 overflow-hidden shadow-2xl">
-          <div className="hidden md:grid grid-cols-[auto_2fr_1fr_auto] gap-4 px-6 py-4 border-b border-white/10 text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">
-            <div className="w-8 text-center">#</div>
-            <div>CANCIONES TRABAJADAS</div>
-            <div>ARTISTA</div>
-            <div className="w-12 text-center">
-              <Clock size={14} className="mx-auto" />
+        {/* Clean White Rounded Tracklist */}
+        <div className="rounded-[24px] bg-white border border-[#0B0D14]/10 overflow-hidden">
+          <div className="hidden md:grid grid-cols-[44px_2fr_1fr_90px] gap-4 px-6 py-4 border-b border-[#0B0D14]/10 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#424756]">
+            <div className="text-center">#</div>
+            <div>Canción</div>
+            <div>Artista</div>
+            <div className="text-right">
+              <Clock size={14} className="ml-auto" />
             </div>
           </div>
 
-          <div className="divide-y divide-white/10">
-            {RELEASES.map((track, index) => {
+          <div className="divide-y divide-[#0B0D14]/10">
+            {RELEASES.map((track, idx) => {
               const isCurrent = currentTrack.id === track.id;
               return (
-                <motion.div
+                <div
                   key={track.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.04 }}
                   onClick={() => handlePlay(track)}
-                  className={`group grid grid-cols-[auto_1fr_auto] md:grid-cols-[auto_2fr_1fr_auto] gap-4 items-center px-4 md:px-6 py-4 cursor-pointer transition-colors ${
+                  className={`grid grid-cols-[34px_1fr_auto] md:grid-cols-[44px_2fr_1fr_90px] gap-4 items-center px-4 sm:px-6 py-4 cursor-pointer transition-colors ${
                     isCurrent
-                      ? "bg-brand-blue text-white"
-                      : "hover:bg-white/[0.04]"
+                      ? "bg-[#0066FF] text-white"
+                      : "hover:bg-[#F7F9FC]"
                   }`}
                 >
-                  <div className="w-8 text-center font-poster font-bold text-lg">
-                    0{index + 1}
+                  <div className="text-center font-extrabold text-xs tabular-nums opacity-75">
+                    {String(idx + 1).padStart(2, "0")}
                   </div>
 
-                  <div className="flex items-center gap-4 min-w-0">
+                  <div className="flex items-center gap-3.5 min-w-0">
                     <img
                       src={track.image}
                       alt={track.title}
-                      className="w-12 h-12 rounded-xl object-cover border border-white/15"
+                      referrerPolicy="no-referrer"
+                      onError={(e) => {
+                        e.currentTarget.src = SERVICE_IMAGES.standard;
+                      }}
+                      className="w-11 h-11 rounded-xl object-cover shrink-0 bg-[#0B0D14]"
                     />
                     <div className="min-w-0">
-                      <h4 className="font-poster font-bold text-2xl uppercase tracking-tight leading-none truncate">
+                      <div className="font-extrabold italic uppercase text-sm sm:text-base tracking-tight truncate">
                         {track.title}
-                      </h4>
-                      <p
-                        className={`text-xs truncate mt-1 ${
-                          isCurrent ? "text-white/85" : "text-slate-400"
+                      </div>
+                      <div
+                        className={`text-xs font-semibold truncate md:hidden ${
+                          isCurrent ? "text-white/85" : "text-[#424756]"
                         }`}
                       >
                         {track.artist}
-                      </p>
+                      </div>
                     </div>
                   </div>
 
                   <div
-                    className={`hidden md:block text-xs font-bold uppercase tracking-wider ${
-                      isCurrent ? "text-white" : "text-slate-400"
+                    className={`hidden md:block text-xs font-bold truncate ${
+                      isCurrent ? "text-white/90" : "text-[#424756]"
                     }`}
                   >
                     {track.artist}
                   </div>
 
                   <div
-                    className={`w-12 text-center text-xs font-mono ${
-                      isCurrent ? "text-white" : "text-slate-400"
+                    className={`text-right text-xs font-bold tabular-nums ${
+                      isCurrent ? "text-white" : "text-[#424756]"
                     }`}
                   >
-                    {isCurrent ? formatTime(duration) : "3:30"}
+                    {isCurrent && duration > 0 ? formatTime(duration) : track.streams || "Master"}
                   </div>
-                </motion.div>
+                </div>
               );
             })}
           </div>
         </div>
-      </div>
+      </main>
 
       {/* Persistent Bottom Player */}
-      <div className="fixed bottom-0 left-0 right-0 bg-[#04060C]/95 backdrop-blur-xl border-t border-white/15 px-4 md:px-6 py-3.5 z-50">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 md:gap-4 flex-1 md:w-1/3 min-w-0">
+      <div className="fixed bottom-0 left-0 right-0 z-50 bg-[#0B0D14]/95 backdrop-blur-xl border-t border-white/15 text-white px-4 sm:px-6 py-3.5">
+        <div className="max-w-[1160px] mx-auto flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 flex-1 md:w-1/3 min-w-0">
             <img
               src={currentTrack.image}
               alt={currentTrack.title}
-              className="w-12 h-12 rounded-xl object-cover border border-white/15"
+              referrerPolicy="no-referrer"
+              className="w-11 h-11 rounded-xl object-cover bg-black shrink-0"
             />
             <div className="min-w-0">
-              <h4 className="font-poster font-bold text-xl uppercase tracking-tight text-white truncate leading-none">
-                {currentTrack.title}
-              </h4>
-              <p className="text-xs text-slate-400 truncate mt-0.5">
-                {currentTrack.artist}
-              </p>
+              <div className="font-extrabold text-sm truncate">{currentTrack.title}</div>
+              <div className="text-xs text-white/65 truncate">{currentTrack.artist}</div>
             </div>
           </div>
 
-          <div className="flex md:hidden items-center gap-4">
+          <div className="flex md:hidden items-center gap-2">
+            <button type="button" onClick={handlePrev} aria-label="Anterior" className="p-2 text-white/75">
+              <SkipBack size={18} />
+            </button>
             <button
-              onClick={() => handlePlay(currentTrack)}
-              className="w-11 h-11 rounded-full bg-[#EAEAE4] text-[#04060C] flex items-center justify-center shadow-lg"
+              type="button"
+              onClick={() => setIsPlaying((p) => !p)}
+              aria-label={isPlaying ? "Pausar" : "Reproducir"}
+              className="w-10 h-10 rounded-full bg-[#0066FF] text-white flex items-center justify-center"
             >
-              {isPlaying ? (
-                <Pause fill="currentColor" size={18} />
-              ) : (
-                <Play fill="currentColor" size={18} className="ml-0.5" />
-              )}
+              {isPlaying ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" className="ml-0.5" />}
+            </button>
+            <button type="button" onClick={handleNext} aria-label="Siguiente" className="p-2 text-white/75">
+              <SkipForward size={18} />
             </button>
           </div>
 
           <div className="hidden md:flex flex-col items-center w-1/3">
-            <div className="flex items-center gap-6 mb-2">
-              <button
-                onClick={handlePrev}
-                className="text-slate-400 hover:text-white transition-colors"
-              >
-                <SkipBack size={20} />
+            <div className="flex items-center gap-5 mb-1.5">
+              <button type="button" onClick={handlePrev} aria-label="Anterior" className="text-white/70 hover:text-white">
+                <SkipBack size={18} />
               </button>
               <button
-                onClick={() => setIsPlaying(!isPlaying)}
-                className="w-11 h-11 rounded-full bg-[#EAEAE4] text-[#04060C] flex items-center justify-center hover:scale-105 transition-transform"
+                type="button"
+                onClick={() => setIsPlaying((p) => !p)}
+                aria-label={isPlaying ? "Pausar" : "Reproducir"}
+                className="w-10 h-10 rounded-full bg-[#0066FF] hover:bg-[#2575FF] text-white flex items-center justify-center transition-colors"
               >
-                {isPlaying ? (
-                  <Pause fill="currentColor" size={18} />
-                ) : (
-                  <Play fill="currentColor" size={18} className="ml-0.5" />
-                )}
+                {isPlaying ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" className="ml-0.5" />}
               </button>
-              <button
-                onClick={handleNext}
-                className="text-slate-400 hover:text-white transition-colors"
-              >
-                <SkipForward size={20} />
+              <button type="button" onClick={handleNext} aria-label="Siguiente" className="text-white/70 hover:text-white">
+                <SkipForward size={18} />
               </button>
             </div>
-            <div className="w-full max-w-md flex items-center gap-3 text-xs font-mono text-slate-400">
+
+            <div className="w-full max-w-md flex items-center gap-2.5 text-[11px] font-bold text-white/65 tabular-nums">
               <span>{formatTime(currentTime)}</span>
-              <div className="flex-1 h-1.5 bg-white/10 rounded-full relative group">
+              <div className="flex-1 h-1.5 rounded-full bg-white/15 relative overflow-hidden">
+                <div
+                  className="h-full bg-[#60A5FA] rounded-full"
+                  style={{ width: `${duration > 0 ? (currentTime / duration) * 100 : 0}%` }}
+                />
                 <input
                   type="range"
                   min={0}
-                  max={duration || 0}
+                  max={duration || 1}
+                  step={0.1}
                   value={currentTime}
                   onChange={handleSeek}
-                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-                />
-                <div
-                  className="h-full bg-brand-blue rounded-full relative pointer-events-none"
-                  style={{ width: `${(currentTime / (duration || 1)) * 100}%` }}
+                  aria-label="Progreso de audio"
+                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                 />
               </div>
               <span>{formatTime(duration)}</span>
             </div>
           </div>
 
-          <div className="hidden md:flex items-center justify-end gap-4 w-1/3">
-            <Volume2 size={18} className="text-slate-400" />
-            <div className="w-24 h-1.5 bg-white/10 rounded-full relative group">
+          <div className="hidden md:flex items-center justify-end gap-3 w-1/3">
+            <Volume2 size={16} className="text-white/70" />
+            <div className="w-24 h-1.5 rounded-full bg-white/15 relative overflow-hidden">
+              <div
+                className="h-full bg-[#60A5FA] rounded-full"
+                style={{ width: `${volume * 100}%` }}
+              />
               <input
                 type="range"
                 min={0}
                 max={1}
                 step={0.01}
                 value={volume}
-                onChange={handleVolumeChange}
-                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-              />
-              <div
-                className="h-full bg-brand-blue rounded-full pointer-events-none"
-                style={{ width: `${volume * 100}%` }}
+                onChange={(e) => setVolume(parseFloat(e.target.value))}
+                aria-label="Volumen"
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
               />
             </div>
           </div>

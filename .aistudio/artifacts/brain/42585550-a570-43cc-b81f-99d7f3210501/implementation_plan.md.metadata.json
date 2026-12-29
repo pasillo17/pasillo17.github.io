@@ -1,6 +1,0 @@
-{
-  "summary":  "Plan de corrección definitiva para el despliegue en GitHub Pages: ajuste del workflow de GitHub Actions, rutas relativas para subdirectorios de GitHub Pages, archivo .nojekyll y prevención de pantalla en negro.",
-  "updatedAt":  "2026-11-10T03:39:06.300813559Z",
-  "requestFeedback":  true,
-  "userFacing":  true
-}

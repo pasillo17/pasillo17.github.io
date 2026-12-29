@@ -1,412 +1,478 @@
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useState, useEffect } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
+  CornerDownLeft,
+  X,
   ArrowRight,
-  RotateCcw,
-  CheckCircle2,
+  ArrowLeft,
+  Check,
   MessageCircle,
-  ShieldCheck,
-  ArrowUpRight,
+  RotateCcw,
 } from "lucide-react";
+import { SERVICES } from "../constants";
 
-const GeometricAsterisk = ({ className = "w-5 h-5" }: { className?: string }) => (
-  <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
-    <path d="M11 2h2v20h-2V2zm8.66 4l1 1.73-17.32 10-1-1.73 17.32-10zM3.34 7.73l1-1.73 17.32 10-1 1.73-17.32-10z" />
-  </svg>
-);
-
-interface QuizOption {
-  id: string;
-  label: string;
-  sublabel: string;
-  scorePlan: "basic" | "standard" | "premium" | "deluxe";
+interface QuizAnswers {
+  stage: "beat_ready" | "from_scratch" | "full_launch" | null;
+  visual: "audio_only" | "visualizer" | "videoclip" | null;
+  genre: string;
+  artistName: string;
 }
 
-const QUESTIONS: {
-  step: number;
-  title: string;
-  subtitle: string;
-  options: QuizOption[];
-}[] = [
-  {
-    step: 1,
-    title: "¿EN QUÉ ETAPA ESTÁ TU CANCIÓN HOY?",
-    subtitle: "Elegí la opción que mejor se adapte a lo que tenés armado",
-    options: [
-      {
-        id: "have_beat",
-        label: "Ya tengo el beat / pista lista",
-        sublabel: "Necesito grabar las voces en el estudio, mezclar y masterizar",
-        scorePlan: "basic",
-      },
-      {
-        id: "need_beat",
-        label: "Tengo una idea o letra y necesito armar el Beat desde cero",
-        sublabel: "Quiero producir la instrumental a medida y grabar las voces",
-        scorePlan: "standard",
-      },
-      {
-        id: "need_visual",
-        label: "Quiero la producción completa + Video Visualizer y Fotos",
-        sublabel: "Busco llevarme la canción terminada junto con el material visual en el estudio",
-        scorePlan: "premium",
-      },
-      {
-        id: "full_industry",
-        label: "Busco un proyecto integral con Videoclip Oficial",
-        sublabel: "Producción completa + Videoclip (@FourPolo) + Mastering DT.Bilardo",
-        scorePlan: "deluxe",
-      },
-    ],
-  },
-  {
-    step: 2,
-    title: "¿QUÉ ES LO QUE MÁS TE INTERESA SUMAR EN ESTA SESIÓN?",
-    subtitle: "Así te recomendamos el plan que mejor te rinda",
-    options: [
-      {
-        id: "goal_clean",
-        label: "Grabar cómodo y lograr un sonido limpio para plataformas",
-        sublabel: "Capturar bien las voces y tener una mezcla prolija",
-        scorePlan: "basic",
-      },
-      {
-        id: "goal_hit",
-        label: "Trabajar el beat y las voces paso a paso en el estudio",
-        sublabel: "Dedicarle tiempo a los arreglos, melodías y dirección vocal",
-        scorePlan: "standard",
-      },
-      {
-        id: "goal_viral",
-        label: "Tener también videos y fotos para difundir en redes",
-        sublabel: "Salir con el Video Visualizer en formato horizontal y vertical (Reels/TikTok)",
-        scorePlan: "premium",
-      },
-      {
-        id: "goal_chart",
-        label: "Armar un lanzamiento audiovisual completo a medida",
-        sublabel: "Trabajar todo el proyecto de audio y video con el equipo completo",
-        scorePlan: "deluxe",
-      },
-    ],
-  },
-  {
-    step: 3,
-    title: "¿PARA CUÁNDO TENÉS PENSADO GRABAR?",
-    subtitle: "Coordinamos día y horario por WhatsApp según tu disponibilidad",
-    options: [
-      {
-        id: "time_now",
-        label: "Esta semana o la próxima",
-        sublabel: "Ya tengo todo listo para coordinar fecha",
-        scorePlan: "standard",
-      },
-      {
-        id: "time_2payments",
-        label: "Durante este mes (aprovechando los 2 pagos sin interés)",
-        sublabel: "Reservo con el 50% de seña y el resto al terminar el tema",
-        scorePlan: "premium",
-      },
-      {
-        id: "time_consult",
-        label: "Más adelante, primero quiero sacarme algunas dudas",
-        sublabel: "Charlamos sobre la idea antes de definir fecha",
-        scorePlan: "standard",
-      },
-    ],
-  },
-];
-
-const PLAN_RESULTS = {
-  basic: {
-    name: "PLAN BÁSICO",
-    price: "$70.000",
-    paymentHighlight: "Reserva de turno con seña",
-    badge: "RECOMENDADO PARA VOS",
-    reason:
-      "Como ya contás con la pista, con este plan tenés 2 horas de grabación con acompañamiento vocal, afinación detallada y mezcla + mastering para que tu canción quede lista para subir.",
-    perks: [
-      "2 Horas de Grabación con guía vocal",
-      "Mezcla de voces + Mastering digital",
-      "Revisiones incluidas para ajustar detalles",
-    ],
-  },
-  standard: {
-    name: "PLAN ESTÁNDAR",
-    price: "$160.000",
-    paymentHighlight: "Hasta 2 pagos sin interés de $80.000 (50% al reservar / 50% al entregar)",
-    badge: "RECOMENDADO PARA VOS",
-    reason:
-      "Ideal para armar tu canción desde cero: producimos el beat a medida, grabamos durante 4 horas con dirección vocal y trabajamos la mezcla y el master completo.",
-    perks: [
-      "Beat personalizado desde cero",
-      "4 Horas de Grabación + Dirección Vocal",
-      "Mezcla completa, Master y Stems",
-    ],
-  },
-  premium: {
-    name: "PLAN PREMIUM",
-    price: "$210.000",
-    paymentHighlight: "Hasta 2 pagos sin interés de $105.000 (50% al reservar / 50% al entregar)",
-    badge: "AUDIO + VIDEO EN ESTUDIO",
-    reason:
-      "Además del Beat 100% Exclusivo y 6 horas de estudio, te llevás la Sesión de Fotos y la Video Sesión Visualizer (adaptada en horizontal, reel y vertical) para acompañar la salida del tema.",
-    perks: [
-      "Beat 100% Exclusivo + 6 Horas de Estudio",
-      "Video Sesión Visualizer en el Estudio (multiplataforma, reel y vertical)",
-      "Sesión de Fotos + Mezcla y Mastering",
-    ],
-  },
-  deluxe: {
-    name: "PLAN DELUXE",
-    price: "Personalizado",
-    paymentHighlight: "Presupuesto a medida según el proyecto",
-    badge: "PROYECTO INTEGRAL",
-    reason:
-      "Pensado para desarrollar el proyecto completo: producción musical en Pasillo17, mastering oficial por DT.Bilardo y rodaje de videoclip junto a @FourPolo.",
-    perks: [
-      "Producción Musical Completa + Mastering DT.Bilardo",
-      "Videoclip Oficial junto a @FourPolo",
-      "Acompañamiento en el lanzamiento y distribución",
-    ],
-  },
+const INITIAL_ANSWERS: QuizAnswers = {
+  stage: null,
+  visual: null,
+  genre: "",
+  artistName: "",
 };
 
+const GENRES = [
+  "RKT / Cumbia 420 / Turreo",
+  "Trap / Reggaeton / Urbano",
+  "Pop / Melódico / Acústico",
+  "Otro estilo (lo vemos juntos)",
+];
+
 const HitQuiz: React.FC = () => {
-  const [currentStep, setCurrentStep] = useState(0);
-  const [answers, setAnswers] = useState<QuizOption[]>([]);
-  const [artistName, setArtistName] = useState("");
+  const [isPressed, setIsPressed] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  const [answers, setAnswers] = useState<QuizAnswers>(INITIAL_ANSWERS);
 
-  const handleSelectOption = (option: QuizOption) => {
-    const updated = [...answers, option];
-    setAnswers(updated);
-    setCurrentStep((prev) => prev + 1);
+  const triggerKeycap = () => {
+    setIsPressed(true);
+    setTimeout(() => {
+      setIsPressed(false);
+      setModalOpen(true);
+    }, 140);
   };
 
-  const handleReset = () => {
-    setAnswers([]);
-    setCurrentStep(0);
+  useEffect(() => {
+    if (!modalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setModalOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [modalOpen]);
+
+  const computeRecommendedService = () => {
+    if (answers.visual === "videoclip") {
+      return SERVICES.find((s) => s.id === "deluxe") || SERVICES[3];
+    }
+    if (answers.visual === "visualizer") {
+      return SERVICES.find((s) => s.id === "premium") || SERVICES[2];
+    }
+    if (answers.stage === "beat_ready") {
+      return SERVICES.find((s) => s.id === "basic") || SERVICES[0];
+    }
+    if (answers.stage === "full_launch") {
+      return SERVICES.find((s) => s.id === "premium") || SERVICES[2];
+    }
+    return SERVICES.find((s) => s.id === "standard") || SERVICES[1];
   };
 
-  const getRecommendedPlanKey = (): "basic" | "standard" | "premium" | "deluxe" => {
-    if (answers.length === 0) return "standard";
-    const first = answers[0]?.scorePlan;
-    const second = answers[1]?.scorePlan;
+  const recommended = computeRecommendedService();
 
-    if (first === "deluxe" || second === "deluxe") return "deluxe";
-    if (first === "premium" || second === "premium") return "premium";
-    if (first === "basic" && second === "basic") return "basic";
-    return "standard";
-  };
+  const stageLabel =
+    answers.stage === "beat_ready"
+      ? "Ya tengo el beat, quiero grabar y mezclar mis voces"
+      : answers.stage === "from_scratch"
+      ? "Quiero armar el beat y grabar el tema desde cero"
+      : "Quiero producción completa lista para lanzar";
 
-  const recommendedKey = getRecommendedPlanKey();
-  const result = PLAN_RESULTS[recommendedKey];
+  const visualLabel =
+    answers.visual === "audio_only"
+      ? "Solo audio (mezcla y mastering)"
+      : answers.visual === "visualizer"
+      ? "Video Sesión Visualizer en el estudio + fotos"
+      : "Videoclip oficial con @FourPolo + Mastering DT.Bilardo";
 
-  const buildWhatsappUrl = () => {
-    const namePart = artistName.trim() ? `Soy ${artistName.trim()}. ` : "";
-    const step1Text = answers[0]?.label || "";
-    const step2Text = answers[1]?.label || "";
-    const step3Text = answers[2]?.label || "";
+  const whatsappHref = (() => {
+    const intro = answers.artistName.trim()
+      ? `Buenas Alejo! Soy ${answers.artistName.trim()}.`
+      : "Buenas Alejo!";
+    const msg = `${intro} Hice la guía rápida en la web de Pasillo17 y me recomendó el Plan ${recommended.title} (${recommended.price}).\n\n• Etapa: ${stageLabel}\n• Visual: ${visualLabel}\n• Estilo: ${answers.genre || "A definir"}\n\n¿Qué días tenés disponibles para charlar y coordinar?`;
+    return `https://wa.me/5492216248756?text=${encodeURIComponent(msg)}`;
+  })();
 
-    const text = `Buenas Alejo! ${namePart}Estuve viendo la web de Pasillo17:\n• Etapa: ${step1Text}\n• Idea: ${step2Text}\n• Fecha estimada: ${step3Text}\n\nMe interesó el *${result.name} (${result.price})*. ¿Cómo podemos coordinar?`;
-    return `https://wa.me/5492216248756?text=${encodeURIComponent(text)}`;
+  const resetQuiz = () => {
+    setAnswers(INITIAL_ANSWERS);
+    setStep(1);
   };
 
   return (
     <section
-      id="quiz"
-      className="py-28 relative bg-[#04060C] overflow-hidden border-t border-white/10"
+      id="guia"
+      className="py-20 md:py-28 bg-[#F5F4F0] dark:bg-[#06070B] text-[#0A0B0F] dark:text-[#F5F4F0] border-b border-[#0A0B0F]/10 dark:border-white/10 transition-colors"
     >
-      {/* Background Blue Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[400px] bg-brand-blue/10 rounded-full blur-[140px] pointer-events-none"></div>
-
-      <div className="max-w-5xl mx-auto px-6 relative z-10">
-        {/* Editorial Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 pb-8 border-b border-white/10 gap-6">
-          <div>
-            <div className="flex items-center gap-3 mb-3">
-              <GeometricAsterisk className="w-5 h-5 text-brand-blue" />
-              <span className="text-[11px] font-bold tracking-[0.25em] text-blue-400 uppercase">
-                05 / GUÍA RÁPIDA EN 3 PASOS
-              </span>
-            </div>
-            <h2 className="text-3xl sm:text-5xl md:text-6xl font-poster font-black text-[#EAEAE4] uppercase tracking-tighter leading-[0.95]">
-              ¿NO SABÉS QUÉ PLAN{" "}
-              <span className="text-brand-blue">ELEGIR?</span>
-            </h2>
-          </div>
-          <p className="text-slate-400 text-sm md:text-base font-medium max-w-md leading-relaxed">
-            Respondé estas 3 preguntas según lo que tengas pensado y te
-            orientamos con el plan ideal para tu proyecto.
-          </p>
+      <div className="max-w-5xl mx-auto px-5 sm:px-8 text-center">
+        <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#0066FF] dark:text-[#4D94FF] mb-4">
+          (04) — Empezá acá
         </div>
 
-        {/* Main Interactive Poster Card */}
-        <div className="rounded-[1.75rem] border border-white/15 bg-[#080D1A] p-7 md:p-10 pb-16 relative overflow-hidden shadow-2xl">
-          {/* Top Technical Spec Bar */}
-          <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 pb-4 mb-8 border-b border-white/10">
-            <span>
-              {currentStep < QUESTIONS.length
-                ? `PASO 0${currentStep + 1} — 0${QUESTIONS.length}`
-                : "RECOMENDACIÓN PERSONALIZADA"}
-            </span>
-            <GeometricAsterisk className="w-4 h-4 text-brand-blue" />
-            <span>PASILLO 17 ESTUDIO</span>
-          </div>
+        <h2 className="font-black text-3xl sm:text-5xl md:text-[3.5rem] leading-[1.0] tracking-[-0.035em] text-balance max-w-3xl mx-auto">
+          Un toque y encontramos tu plan.
+        </h2>
 
-          <AnimatePresence mode="wait">
-            {currentStep < QUESTIONS.length ? (
-              <motion.div
-                key={`step-${currentStep}`}
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                transition={{ duration: 0.25 }}
-                className="relative z-10"
-              >
-                <h3 className="text-2xl md:text-3xl font-poster font-black text-[#EAEAE4] uppercase tracking-tighter leading-tight mb-2">
-                  {QUESTIONS[currentStep].title}
-                </h3>
-                <p className="text-slate-400 text-sm mb-8">
-                  {QUESTIONS[currentStep].subtitle}
-                </p>
+        <p className="mt-4 text-sm sm:text-base text-[#0A0B0F]/70 dark:text-[#F5F4F0]/65 max-w-xl mx-auto leading-relaxed">
+          Si dudás entre grabar sobre una pista, producir de cero o sumar video
+          en el estudio, apretá la tecla y en 30 segundos te orientamos.
+        </p>
 
-                <div className="grid gap-4">
-                  {QUESTIONS[currentStep].options.map((opt, idx) => (
-                    <button
-                      key={opt.id}
-                      onClick={() => handleSelectOption(opt)}
-                      className="w-full text-left p-5 md:p-6 rounded-2xl border border-white/15 bg-[#04060C] hover:bg-[#EAEAE4] hover:border-[#EAEAE4] text-[#EAEAE4] hover:text-[#04060C] transition-all duration-300 group flex items-center justify-between gap-4"
-                    >
-                      <div className="flex items-start gap-4">
-                        <span className="font-poster font-black text-xl text-brand-blue group-hover:text-brand-blue leading-none mt-0.5">
-                          0{idx + 1}
-                        </span>
-                        <div>
-                          <div className="text-base md:text-lg font-bold transition-colors">
-                            {opt.label}
-                          </div>
-                          <div className="text-xs md:text-sm text-slate-400 group-hover:text-[#04060C]/75 mt-1 transition-colors">
-                            {opt.sublabel}
-                          </div>
-                        </div>
-                      </div>
-                      <div className="w-11 h-11 rounded-full bg-white/5 border border-white/15 group-hover:bg-brand-blue group-hover:border-brand-blue flex items-center justify-center shrink-0 transition-all">
-                        <ArrowRight
-                          size={18}
-                          className="text-[#EAEAE4] group-hover:text-white group-hover:translate-x-0.5 transition-all"
-                        />
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </motion.div>
-            ) : (
-              <motion.div
-                key="result"
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.35 }}
-                className="text-left relative z-10"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-                  <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest bg-[#EAEAE4] text-[#04060C]">
-                    <GeometricAsterisk className="w-3.5 h-3.5 text-brand-blue" />
-                    {result.badge}
+        {/* Giant Tactile 3D Mechanical Studio Keycap (bemanagement signature interaction) */}
+        <div className="mt-12 md:mt-14 flex flex-col items-center">
+          <div className="keycap-well p-3.5 sm:p-4 rounded-[2rem] border border-[#0A0B0F]/20 dark:border-white/15 inline-block">
+            <button
+              type="button"
+              onClick={triggerKeycap}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  triggerKeycap();
+                }
+              }}
+              aria-label="Apretá acá para abrir la guía rápida de 3 pasos"
+              className={`keycap-body ${
+                isPressed ? "is-pressed" : ""
+              } w-[290px] sm:w-[400px] md:w-[460px] h-[124px] sm:h-[148px] rounded-[1.4rem] p-2.5 text-left cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-[#0066FF]/50`}
+            >
+              <div className="keycap-top w-full h-full rounded-[1.05rem] px-6 sm:px-8 py-5 flex flex-col justify-between border border-white/10">
+                {/* Top row: studio LED bar + 17 legend */}
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.2em] text-[#60A5FA]">
+                    <span className="w-2 h-2 rounded-full bg-[#0066FF] shadow-[0_0_10px_#0066FF]" />
+                    PASILLO 17 · PAD
                   </span>
-                  <button
-                    onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-400 hover:text-white transition-colors"
-                  >
-                    <RotateCcw size={13} /> Volver a empezar
-                  </button>
+                  <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/40">
+                    3 PASOS
+                  </span>
                 </div>
 
-                {/* Solid Electric Blue Result Poster */}
-                <div className="p-7 md:p-9 rounded-2xl bg-[#0066FF] text-white mb-6 relative overflow-hidden">
-                  <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 mb-6 border-b border-white/25">
-                    <div>
-                      <div className="text-xs font-bold uppercase tracking-[0.2em] text-white/80 mb-1">
-                        TU PLAN IDEAL EN PASILLO17:
-                      </div>
-                      <h3 className="text-3xl md:text-4xl font-poster font-black text-white uppercase tracking-tighter leading-none">
-                        {result.name}
-                      </h3>
+                {/* Bottom row: Big Enter CTA */}
+                <div className="flex items-end justify-between gap-4">
+                  <div>
+                    <div className="font-black text-2xl sm:text-3xl tracking-[-0.03em] text-white leading-none">
+                      Apretá acá
                     </div>
-                    <div className="md:text-right">
-                      <div className="text-3xl md:text-4xl font-poster font-black text-[#04060C] leading-none">
-                        {result.price}
-                      </div>
-                      <div className="text-xs font-bold text-white/90 uppercase tracking-wider mt-2">
-                        {result.paymentHighlight}
-                      </div>
+                    <div className="text-[11px] font-medium text-white/50 mt-1">
+                      Elegí tu plan ideal y pasá a WhatsApp
                     </div>
                   </div>
-
-                  <p className="text-white/95 text-sm md:text-base leading-relaxed mb-6 font-medium">
-                    {result.reason}
-                  </p>
-
-                  <div className="grid sm:grid-cols-3 gap-3 mb-6">
-                    {result.perks.map((perk, idx) => (
-                      <div
-                        key={idx}
-                        className="p-4 rounded-xl bg-[#04060C]/25 border border-white/20 flex items-start gap-2.5"
-                      >
-                        <CheckCircle2
-                          size={16}
-                          className="text-[#EAEAE4] shrink-0 mt-0.5"
-                        />
-                        <span className="text-xs font-bold text-white leading-snug">
-                          {perk}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Optional Artist Name Input */}
-                  <div className="mb-6">
-                    <label className="block text-xs font-bold uppercase tracking-wider text-white/90 mb-2">
-                      Tu Nombre o Nombre Artístico (opcional):
-                    </label>
-                    <input
-                      type="text"
-                      value={artistName}
-                      onChange={(e) => setArtistName(e.target.value)}
-                      placeholder="Escribí tu nombre acá..."
-                      className="w-full px-4 py-3.5 rounded-xl bg-[#04060C] border border-white/20 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-[#EAEAE4]"
-                    />
-                  </div>
-
-                  <a
-                    href={buildWhatsappUrl()}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full py-4 px-6 rounded-xl bg-[#EAEAE4] hover:bg-[#04060C] text-[#04060C] hover:text-[#EAEAE4] font-black text-sm md:text-base uppercase tracking-widest flex items-center justify-center gap-3 shadow-2xl transition-all"
-                  >
-                    <MessageCircle size={20} />
-                    CONSULTAR POR WHATSAPP
-                    <ArrowUpRight size={18} />
-                  </a>
-
-                  <div className="mt-4 flex items-center justify-center gap-2 text-xs text-white/85 font-medium">
-                    <ShieldCheck size={15} />
-                    <span>
-                      Hablás directo conmigo para sacarte cualquier duda y
-                      coordinar sin compromiso.
-                    </span>
+                  <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-[#0066FF] text-white flex items-center justify-center shadow-[0_6px_18px_rgba(0,102,255,0.45)] shrink-0">
+                    <CornerDownLeft size={22} strokeWidth={2.5} />
                   </div>
                 </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* Giant Cropped Bottom Wordmark */}
-          <div className="absolute -bottom-4 left-4 right-4 font-poster font-black text-[3.8rem] leading-[0.78] text-white/[0.04] uppercase tracking-tighter select-none pointer-events-none whitespace-nowrap overflow-hidden">
-            PROYECTO * 17
+              </div>
+            </button>
           </div>
+
+          <span className="mt-5 text-xs font-semibold text-[#0A0B0F]/50 dark:text-[#F5F4F0]/45">
+            Hacé clic en la tecla o presioná Enter cuando esté seleccionada
+          </span>
         </div>
       </div>
+
+      {/* 3-Step Quick Recommendation Modal */}
+      <AnimatePresence>
+        {modalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
+            onClick={() => setModalOpen(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 18, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 12, scale: 0.97 }}
+              transition={{ duration: 0.18 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-xl rounded-3xl bg-[#F5F4F0] dark:bg-[#0E1118] text-[#0A0B0F] dark:text-[#F5F4F0] border border-[#0A0B0F]/15 dark:border-white/15 shadow-2xl overflow-hidden text-left"
+            >
+              {/* Modal Top Bar */}
+              <div className="px-6 sm:px-8 py-5 border-b border-[#0A0B0F]/10 dark:border-white/10 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <span className="w-7 h-7 rounded-md bg-[#0066FF] text-white font-black text-xs flex items-center justify-center">
+                    17
+                  </span>
+                  <div>
+                    <div className="font-bold text-xs uppercase tracking-[0.16em] text-[#0066FF] dark:text-[#60A5FA]">
+                      {step < 4 ? `Guía rápida · Paso ${step} de 3` : "Plan recomendado"}
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  aria-label="Cerrar guía rápida"
+                  className="w-9 h-9 rounded-full border border-[#0A0B0F]/15 dark:border-white/15 flex items-center justify-center hover:bg-[#0A0B0F] hover:text-white dark:hover:bg-white dark:hover:text-[#0A0B0F] transition-colors"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+
+              {/* Progress Hairline */}
+              <div className="h-1 bg-[#0A0B0F]/10 dark:bg-white/10">
+                <div
+                  className="h-full bg-[#0066FF] transition-all duration-300"
+                  style={{ width: `${(step / 4) * 100}%` }}
+                />
+              </div>
+
+              {/* Modal Body */}
+              <div className="p-6 sm:p-8">
+                {step === 1 && (
+                  <div>
+                    <h3 className="font-black text-2xl tracking-[-0.025em] mb-2">
+                      ¿En qué punto está tu canción hoy?
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#0A0B0F]/65 dark:text-[#F5F4F0]/65 mb-6">
+                      Elegí la opción que mejor describa lo que ya tenés armado.
+                    </p>
+
+                    <div className="space-y-3">
+                      {[
+                        {
+                          id: "beat_ready" as const,
+                          title: "Ya tengo el beat listo",
+                          desc: "Quiero ir al estudio a grabar mis voces, afinar, mezclar y masterizar.",
+                        },
+                        {
+                          id: "from_scratch" as const,
+                          title: "Tengo una idea o letra y quiero armar todo de cero",
+                          desc: "Necesito beat personalizado, dirección vocal, arreglos, mezcla y master.",
+                        },
+                        {
+                          id: "full_launch" as const,
+                          title: "Quiero un lanzamiento completo con audio y visual",
+                          desc: "Busco producir el tema con beat exclusivo y contenido listo para redes.",
+                        },
+                      ].map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => {
+                            setAnswers((prev) => ({ ...prev, stage: opt.id }));
+                            setStep(2);
+                          }}
+                          className={`w-full text-left p-4 rounded-2xl border transition-all flex items-center justify-between gap-4 ${
+                            answers.stage === opt.id
+                              ? "border-[#0066FF] bg-[#0066FF]/10"
+                              : "border-[#0A0B0F]/12 dark:border-white/12 bg-white dark:bg-[#06070B] hover:border-[#0066FF]"
+                          }`}
+                        >
+                          <div>
+                            <div className="font-bold text-sm">{opt.title}</div>
+                            <div className="text-xs text-[#0A0B0F]/60 dark:text-[#F5F4F0]/60 mt-0.5">
+                              {opt.desc}
+                            </div>
+                          </div>
+                          <ArrowRight size={16} className="text-[#0066FF] shrink-0" />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {step === 2 && (
+                  <div>
+                    <h3 className="font-black text-2xl tracking-[-0.025em] mb-2">
+                      ¿Querés sumar contenido visual al lanzamiento?
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#0A0B0F]/65 dark:text-[#F5F4F0]/65 mb-6">
+                      Podés salir solo con tu audio terminado o llevarte también video y fotos.
+                    </p>
+
+                    <div className="space-y-3">
+                      {[
+                        {
+                          id: "audio_only" as const,
+                          title: "Solo audio por ahora",
+                          desc: "Me enfoco en que la canción suene impecable en plataformas.",
+                        },
+                        {
+                          id: "visualizer" as const,
+                          title: "Video Sesión Visualizer en el estudio + fotos",
+                          desc: "Formato horizontal para YouTube y vertical para Reels/TikTok.",
+                        },
+                        {
+                          id: "videoclip" as const,
+                          title: "Videoclip Oficial + Mastering DT.Bilardo",
+                          desc: "Producción integral junto a @FourPolo pensada a medida.",
+                        },
+                      ].map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => {
+                            setAnswers((prev) => ({ ...prev, visual: opt.id }));
+                            setStep(3);
+                          }}
+                          className={`w-full text-left p-4 rounded-2xl border transition-all flex items-center justify-between gap-4 ${
+                            answers.visual === opt.id
+                              ? "border-[#0066FF] bg-[#0066FF]/10"
+                              : "border-[#0A0B0F]/12 dark:border-white/12 bg-white dark:bg-[#06070B] hover:border-[#0066FF]"
+                          }`}
+                        >
+                          <div>
+                            <div className="font-bold text-sm">{opt.title}</div>
+                            <div className="text-xs text-[#0A0B0F]/60 dark:text-[#F5F4F0]/60 mt-0.5">
+                              {opt.desc}
+                            </div>
+                          </div>
+                          <ArrowRight size={16} className="text-[#0066FF] shrink-0" />
+                        </button>
+                      ))}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setStep(1)}
+                      className="mt-5 inline-flex items-center gap-1.5 text-xs font-bold opacity-60 hover:opacity-100"
+                    >
+                      <ArrowLeft size={14} />
+                      <span>Volver al paso 1</span>
+                    </button>
+                  </div>
+                )}
+
+                {step === 3 && (
+                  <div>
+                    <h3 className="font-black text-2xl tracking-[-0.025em] mb-2">
+                      ¿Qué estilo buscás y cómo te llamás?
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#0A0B0F]/65 dark:text-[#F5F4F0]/65 mb-5">
+                      Elegí un género de referencia para prepararnos antes de charlar.
+                    </p>
+
+                    <div className="grid sm:grid-cols-2 gap-2.5 mb-5">
+                      {GENRES.map((g) => (
+                        <button
+                          key={g}
+                          type="button"
+                          onClick={() => setAnswers((prev) => ({ ...prev, genre: g }))}
+                          className={`text-left px-4 py-3 rounded-xl border text-xs font-bold transition-colors ${
+                            answers.genre === g
+                              ? "border-[#0066FF] bg-[#0066FF] text-white"
+                              : "border-[#0A0B0F]/12 dark:border-white/12 bg-white dark:bg-[#06070B] hover:border-[#0066FF]"
+                          }`}
+                        >
+                          {g}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="mb-6">
+                      <label
+                        htmlFor="quiz-artist-name"
+                        className="block text-[11px] font-bold uppercase tracking-[0.14em] opacity-65 mb-2"
+                      >
+                        Tu nombre o proyecto artístico (opcional)
+                      </label>
+                      <input
+                        id="quiz-artist-name"
+                        type="text"
+                        value={answers.artistName}
+                        onChange={(e) =>
+                          setAnswers((prev) => ({ ...prev, artistName: e.target.value }))
+                        }
+                        placeholder="Ej: Santi / Tu AKA"
+                        className="w-full px-4 py-3 rounded-xl bg-white dark:bg-[#06070B] border border-[#0A0B0F]/15 dark:border-white/15 text-sm font-medium focus:outline-none focus:border-[#0066FF]"
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-between gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setStep(2)}
+                        className="inline-flex items-center gap-1.5 text-xs font-bold opacity-60 hover:opacity-100"
+                      >
+                        <ArrowLeft size={14} />
+                        <span>Atrás</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setStep(4)}
+                        className="px-6 py-3 rounded-full bg-[#0066FF] hover:bg-[#0052CC] text-white font-bold text-xs uppercase tracking-[0.12em] inline-flex items-center gap-2 transition-colors"
+                      >
+                        <span>Ver mi plan ideal</span>
+                        <ArrowRight size={15} />
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {step === 4 && (
+                  <div>
+                    <div className="p-5 rounded-2xl bg-[#0A0B0F] text-white mb-6">
+                      <div className="flex items-baseline justify-between gap-4 flex-wrap pb-4 mb-4 border-b border-white/15">
+                        <div>
+                          <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#60A5FA]">
+                            Recomendación para tu tema
+                          </div>
+                          <h3 className="font-black text-3xl tracking-tight mt-0.5">
+                            Plan {recommended.title}
+                          </h3>
+                        </div>
+                        <div className="text-right">
+                          <div className="font-black text-2xl sm:text-3xl tabular-nums">
+                            {recommended.price}
+                          </div>
+                          {recommended.installments && (
+                            <div className="text-[11px] font-semibold text-[#60A5FA]">
+                              {recommended.installments}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <ul className="space-y-2">
+                        {recommended.features.map((feat, i) => (
+                          <li key={i} className="flex items-start gap-2 text-xs text-white/85">
+                            <Check size={14} className="text-[#60A5FA] mt-0.5 shrink-0" />
+                            <span>{feat}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <a
+                      href={whatsappHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full py-4 px-6 rounded-full bg-[#0066FF] hover:bg-[#0052CC] text-white font-bold text-xs uppercase tracking-[0.14em] flex items-center justify-center gap-2 shadow-lg transition-colors"
+                    >
+                      <MessageCircle size={16} />
+                      <span>Enviar resumen por WhatsApp</span>
+                    </a>
+
+                    <div className="mt-4 flex items-center justify-between">
+                      <button
+                        type="button"
+                        onClick={resetQuiz}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold opacity-65 hover:opacity-100"
+                      >
+                        <RotateCcw size={13} />
+                        <span>Volver a responder</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setModalOpen(false)}
+                        className="text-xs font-semibold opacity-65 hover:opacity-100"
+                      >
+                        Ver todos los planes
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 };
